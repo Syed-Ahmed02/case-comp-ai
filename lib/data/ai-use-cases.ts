@@ -1,0 +1,208 @@
+import type { AIUseCase } from "@/lib/types"
+
+export const aiUseCases: AIUseCase[] = [
+  {
+    kind: "ai-use-case",
+    id: "klarna-support",
+    company: "Klarna",
+    title: "AI Customer Support",
+    function: "Customer Support",
+    aiDoing:
+      "AI resolves two-thirds of support conversations end-to-end with no human involvement.",
+    valueProposition: "24/7 resolution in 35 languages, faster than any human-staffed team.",
+    outcome:
+      "$40M annual cost savings. 2.3M conversations/month. Resolution time cut from 11 minutes to under 2.",
+    sca:
+      "Proprietary training data from millions of prior tickets and repayment outcomes. Every new conversation widens the gap.",
+    maturity: "Proven",
+    pattern: "AI-First Support",
+    whyItMatters: "Replacing humans for routine inquiries shifts support from cost center to margin lever.",
+    tags: ["Support", "Automation", "Retention"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "jpm-coin",
+    company: "JP Morgan",
+    title: "COIN Contract Analysis",
+    function: "Legal / Compliance",
+    aiDoing:
+      "COIN reviews commercial loan agreements, extracts clauses, and flags risk in seconds — work that used to take associate hours.",
+    valueProposition: "Contract review at machine speed and consistency human teams can't deliver.",
+    outcome:
+      "360,000 lawyer-hours eliminated per year. 99.5% clause extraction accuracy. Zero added headcount.",
+    sca:
+      "Decades of internal legal precedents and regulatory filings train models no outside firm can access.",
+    maturity: "Proven",
+    pattern: "Document Intelligence",
+    whyItMatters: "High-stakes review at machine speed turns legal from bottleneck into throughput.",
+    tags: ["Legal", "Finance", "Document AI"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "unilever-creative",
+    company: "Unilever",
+    title: "Generative Ad Creative",
+    function: "Marketing",
+    aiDoing:
+      "AI generates thousands of personalized ad variants per campaign, matched to audience segments in real time.",
+    valueProposition: "Every consumer gets tailored creative at the cost of running one generic campaign.",
+    outcome: "70% less creative production time. 2x engagement. Campaigns ship in days, not weeks.",
+    sca:
+      "Brand guidelines and creative libraries across 400+ brands train models no rival can access. Response data compounds relevance over time.",
+    maturity: "Scaling",
+    pattern: "Creative Automation",
+    whyItMatters:
+      "Mass personalization moves from impossible to economical, breaking the cost-vs-relevance tradeoff.",
+    tags: ["Marketing", "GTM", "Creative", "CPG"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "moderna-mrna",
+    company: "Moderna",
+    title: "AI-Designed mRNA Sequences",
+    function: "R&D / Healthcare",
+    aiDoing:
+      "AI designs mRNA candidates, predicts protein folding, and ranks efficacy before any wet-lab work starts.",
+    valueProposition: "Vaccines and therapeutics developed in weeks — at a pace traditional pharma pipelines can't match.",
+    outcome: "Design time cut from months to days. 40+ programs in clinical trials simultaneously.",
+    sca:
+      "A proprietary mRNA platform paired with decade-long biological datasets. FDA relationships and owned manufacturing block new entrants from commercializing even with comparable AI.",
+    maturity: "Proven",
+    pattern: "AI-Accelerated R&D",
+    whyItMatters: "Drug discovery compresses from decade-scale to year-scale. The economics of pharma change.",
+    tags: ["Healthcare", "R&D", "Biotech"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "walmart-forecasting",
+    company: "Walmart",
+    title: "Demand Forecasting AI",
+    function: "Supply Chain",
+    aiDoing:
+      "AI forecasts demand per SKU per store, routes inventory across 4,700 locations, and reprices dynamically.",
+    valueProposition: "Right product on the right shelf at the lowest price in retail — because supply lands before demand.",
+    outcome: "30% fewer out-of-stocks. $1B+ inventory savings. Inventory turns up from 8 to 10/year.",
+    sca:
+      "Data from 240M weekly customers and millions of SKUs gives forecasting accuracy smaller retailers can't reach. Owned logistics turns forecast into shelf.",
+    maturity: "Proven",
+    pattern: "Predictive Operations",
+    whyItMatters: "Retail's oldest problem — wrong inventory in the wrong place — solved with data only scale produces.",
+    tags: ["Retail", "Supply Chain", "Operations"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "duolingo-tutor",
+    company: "Duolingo",
+    title: "AI Conversational Tutor",
+    function: "Product",
+    aiDoing: "GPT-4 powers conversational practice, personalized lesson paths, and real-time correction per user.",
+    valueProposition: "A personal language tutor in your pocket — infinitely patient, always available, at 1/100th of classroom cost.",
+    outcome: "20% lift in learning outcomes. Premium subscribers doubled YoY. ARPU up 40%.",
+    sca:
+      "The largest labeled language-learning dataset in the world trains personalization no rival can match. Every lesson completed improves the model.",
+    maturity: "Scaling",
+    pattern: "AI Tutoring",
+    whyItMatters: "1:1 tutoring quality at mass-market price breaks the cost-vs-quality tradeoff in education.",
+    tags: ["Education", "Retention", "Personalization"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "instacart-assistant",
+    company: "Instacart",
+    title: "AI Shopping Assistant",
+    function: "Operations",
+    aiDoing:
+      "An AI assistant suggests recipes, builds shopping lists, and recommends substitutes in real time as shoppers browse.",
+    valueProposition: "Grocery becomes assisted decisions instead of keyword search.",
+    outcome: "15% larger baskets. 20% fewer order edits. Shopper efficiency up 12%.",
+    sca:
+      "Grocery purchase data from millions of orders can't be replicated without comparable volume. 1,500+ retailer integrations create switching costs for any disruptor.",
+    maturity: "Scaling",
+    pattern: "Commerce AI",
+    whyItMatters: "Conversational AI replaces the search bar as the primary commerce interface. Discovery shifts from SEO to AI.",
+    tags: ["Commerce", "GTM", "Assistant"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "lemonade-claims",
+    company: "Lemonade",
+    title: "AI Claims Processing",
+    function: "Finance / Insurance",
+    aiDoing:
+      "AI bots handle end-to-end claims, fraud detection, and payout approval with no human review on most policies.",
+    valueProposition: "Insurance that quotes, binds, and pays out in seconds — no paperwork, no phone trees.",
+    outcome: "Simple claims settled in 3 seconds. Fraud detection up 50%. Loss ratio improving YoY.",
+    sca:
+      "Digital-first data capture (geo, device, behavior) trains models legacy insurers can't build on paper-based histories. Speed sets a CX bar incumbents can't match without a rebuild.",
+    maturity: "Proven",
+    pattern: "AI Underwriting",
+    whyItMatters: "Friction elimination resets customer expectations industry-wide. Slow incumbents either automate or lose share.",
+    tags: ["Insurance", "Fintech", "Automation"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "tesla-fleet",
+    company: "Tesla",
+    title: "Fleet-Learning Autonomy",
+    function: "Operations",
+    aiDoing: "Vision-only neural networks train on real-world driving data from every Tesla on the road.",
+    valueProposition: "A car that gets better after purchase. New capabilities ship over the air, not through new hardware.",
+    outcome: "1B+ miles of training data. Continuous OTA capability updates. FSD attach rate rising.",
+    sca:
+      "Every Tesla mile improves AI for every other Tesla. No rival has comparable real-world scale. Chip-to-software vertical integration ships capabilities rivals can't even test.",
+    maturity: "Scaling",
+    pattern: "Fleet Learning",
+    whyItMatters: "Hardware plus software integration creates AI advantage that compounds with every unit sold.",
+    tags: ["Automotive", "Autonomy", "Data"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "shopify-magic",
+    company: "Shopify",
+    title: "Shopify Magic AI Suite",
+    function: "Product",
+    aiDoing:
+      "Shopify Magic writes product descriptions, handles customer chat, and generates email campaigns inside the merchant admin.",
+    valueProposition: "Solo merchants get the marketing and support staff of a much larger company — built into tools they already use.",
+    outcome: "5+ hours saved per merchant per week. AI-generated product pages convert 8% higher than baseline.",
+    sca:
+      "Training data from millions of merchant stores rivals can't access. Deep admin integration turns every AI feature into a switching cost against generic tools.",
+    maturity: "Scaling",
+    pattern: "Platform AI",
+    whyItMatters: "AI inside the platform converts merchant productivity into platform stickiness, not third-party adoption.",
+    tags: ["SaaS", "Commerce", "Retention", "Platform"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "adobe-firefly",
+    company: "Adobe",
+    title: "Adobe Firefly",
+    function: "Product",
+    aiDoing: "Firefly generates commercially-safe images, vectors, and video directly inside Photoshop, Illustrator, and Premiere.",
+    valueProposition: "Generative AI built for commercial work — safe to ship, trained on licensed content, embedded in professional tools.",
+    outcome: "10B+ images generated since launch. $500M+ new ARR tied to AI-powered Creative Cloud tiers.",
+    sca:
+      "A licensed stock library trained Firefly legally — a path Midjourney and Stable Diffusion can't replicate without a full retrain. Creative Cloud integration makes switching a workflow rewrite.",
+    maturity: "Scaling",
+    pattern: "Generative Creative",
+    whyItMatters: "Incumbents with trusted workflows and licensed data can pivot to AI faster than scrappier startups. Legal safety is the new feature.",
+    tags: ["Creative", "SaaS", "Generative"],
+  },
+  {
+    kind: "ai-use-case",
+    id: "starbucks-deep-brew",
+    company: "Starbucks",
+    title: "Deep Brew Personalization",
+    function: "Marketing",
+    aiDoing:
+      "Deep Brew delivers personalized offers and beverage recommendations to 75M+ rewards members in real time.",
+    valueProposition: "Every rewards member gets offers that feel individually chosen, lifting visit frequency and basket size.",
+    outcome: "400M personalized offers per week. 3x redemption rate vs generic promos. Visit frequency up double-digits.",
+    sca:
+      "Data across 75M+ active members plus purchase timestamps, store visits, and mobile behavior — no pure-digital rival can replicate. Physical stores enable closed-loop measurement.",
+    maturity: "Proven",
+    pattern: "Hyper-Personalization",
+    whyItMatters: "Hyper-personalization in physical retail turns the loyalty program from a discount engine into a margin engine.",
+    tags: ["Retail", "Loyalty", "Retention", "Personalization"],
+  },
+]
