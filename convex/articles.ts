@@ -5,6 +5,7 @@ import {
   internalMutation,
   internalQuery,
 } from "./_generated/server"
+import { internal } from "./_generated/api"
 
 const topicCategory = v.union(
   v.literal("consulting"),
@@ -70,6 +71,34 @@ export const findByCanonicalUrl = internalQuery({
         q.eq("canonicalUrl", args.canonicalUrl),
       )
       .unique()
+  },
+})
+
+export const upsertPublic = mutation({
+  args: {
+    topicId: v.optional(v.id("topics")),
+    topicName: v.optional(v.string()),
+    title: v.string(),
+    url: v.string(),
+    canonicalUrl: v.string(),
+    domain: v.string(),
+    author: v.optional(v.string()),
+    publishedAt: v.optional(v.number()),
+    fetchedAt: v.number(),
+    sourceKind: sourceKind,
+    excerpt: v.optional(v.string()),
+    summary: v.optional(v.string()),
+    whyItMatters: v.optional(v.string()),
+    tags: v.array(v.string()),
+    category: v.optional(topicCategory),
+    score: v.optional(v.number()),
+    image: v.optional(v.string()),
+  },
+  handler: async (ctx, args): Promise<string> => {
+    return (await ctx.runMutation(
+      internal.articles.upsert,
+      args,
+    )) as unknown as string
   },
 })
 

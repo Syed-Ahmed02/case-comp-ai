@@ -30,6 +30,7 @@ const navigation = [
   { name: "Future Signals", href: "/thought-leaders", icon: TrendingUp },
   { name: "Saved", href: "/saved", icon: Bookmark },
   { name: "Search", href: "/search", icon: Search },
+  { name: "Topics", href: "/topics", icon: Settings },
 ]
 
 export function SidebarNav() {
@@ -74,16 +75,6 @@ export function SidebarNav() {
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-sidebar-border p-4">
-        <Link
-          href="/settings"
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        >
-          <Settings className="h-4 w-4" />
-          Settings
-        </Link>
-      </div>
     </aside>
   )
 }

@@ -1,7 +1,7 @@
 import type { Article, Topic } from "@/lib/types"
 import { defaultTopics } from "./topics"
 import { getConvexClient } from "./convex-client"
-import { api, internal } from "@/convex/_generated/api"
+import { api } from "@/convex/_generated/api"
 
 // Unified store that prefers Convex (if NEXT_PUBLIC_CONVEX_URL is set) and
 // falls back to an in-memory singleton. Keeping the interface uniform lets
@@ -67,7 +67,7 @@ export async function upsertArticle(article: Article): Promise<void> {
     }
     return
   }
-  await client.mutation(internal.articles.upsert, {
+  await client.mutation(api.articles.upsertPublic, {
     topicId: article.topicId as never,
     topicName: article.topicName,
     title: article.title,
