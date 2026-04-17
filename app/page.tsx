@@ -6,6 +6,7 @@ import { AISnapshot } from "@/components/dashboard/ai-snapshot"
 import { FutureSignalsSnapshot } from "@/components/dashboard/future-signals-snapshot"
 import { AskAIBox } from "@/components/dashboard/ask-ai-box"
 import { StrategicInsights } from "@/components/dashboard/strategic-insights"
+import { LiveFeed } from "@/components/dashboard/live-feed"
 
 export default function HomePage() {
   return (
@@ -13,6 +14,9 @@ export default function HomePage() {
       <div className="space-y-6">
         {/* Quick Search */}
         <AskAIBox />
+
+        {/* Live Feed - Fresh aggregated articles */}
+        <LiveFeed limit={6} />
 
         {/* Pattern Radar - Primary Focus */}
         <PatternRadar />

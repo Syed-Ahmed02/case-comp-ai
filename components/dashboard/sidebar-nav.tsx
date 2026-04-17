@@ -15,10 +15,12 @@ import {
   Settings,
   BarChart2,
   Wrench,
+  Newspaper,
 } from "lucide-react"
 
 const navigation = [
   { name: "Overview", href: "/", icon: Home },
+  { name: "Feed", href: "/feed", icon: Newspaper },
   { name: "Signals", href: "/signals", icon: Radio },
   { name: "Cases", href: "/strategy-cases", icon: Briefcase },
   { name: "AI", href: "/ai-use-cases", icon: Sparkles },
