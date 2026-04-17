@@ -135,3 +135,88 @@ export interface SavedRef {
   id: string
   savedAt: number
 }
+
+// =============================================================================
+// AI Aggregator content model
+// =============================================================================
+// These types describe the live/ingested side of the product (topics tracked,
+// articles pulled in via Exa, AI-generated digests, and citations rendered in
+// answers). They live alongside the static `AnyItem` library so we can mix
+// curated and fresh content throughout the dashboard.
+
+export type TopicCategory =
+  | "consulting"
+  | "strategy"
+  | "gtm"
+  | "loyalty-retention"
+  | "marketing"
+  | "innovation"
+  | "ai"
+  | "industry"
+  | "other"
+
+export interface Topic {
+  id: string
+  name: string
+  query: string
+  category: TopicCategory
+  description?: string
+  includeDomains?: string[]
+  excludeDomains?: string[]
+  freshnessDays?: number
+  enabled: boolean
+  createdAt: number
+}
+
+export type ArticleSourceKind = "exa" | "rss" | "manual"
+
+export interface Article {
+  id: string
+  topicId?: string
+  topicName?: string
+  title: string
+  url: string
+  canonicalUrl: string
+  domain: string
+  author?: string
+  publishedAt?: number
+  fetchedAt: number
+  sourceKind: ArticleSourceKind
+  excerpt?: string
+  summary?: string
+  whyItMatters?: string
+  tags: string[]
+  category?: TopicCategory
+  score?: number
+  image?: string
+}
+
+export interface DigestItem {
+  id: string
+  createdAt: number
+  title: string
+  summary: string
+  articleIds: string[]
+  tags: string[]
+  category?: TopicCategory
+}
+
+export interface Citation {
+  title: string
+  url: string
+  domain: string
+  publishedAt?: number
+  excerpt?: string
+  source: "web" | "library"
+  libraryKind?: ItemKind
+  libraryId?: string
+}
+
+export type AnswerMode = "library" | "web" | "hybrid"
+
+export interface AskResponseMeta {
+  mode: AnswerMode
+  citations: Citation[]
+  usedWebSearch: boolean
+  model: string
+}
