@@ -1,38 +1,57 @@
-import { streamText } from "ai"
-import { buildAIContext } from "@/lib/data"
+import { streamText, stepCountIs } from "ai"
+import { z } from "zod"
+import { chatModel, DEFAULT_MODEL } from "@/lib/ai/openrouter"
+import { caseCompWebSearch, hasExaKey } from "@/lib/ai/exa"
+import { buildSystemPrompt } from "@/lib/ai/prompts"
+import type { AnswerMode } from "@/lib/types"
 
 export const maxDuration = 30
 
-export async function POST(req: Request) {
-  const { prompt } = (await req.json()) as { prompt?: string }
+const bodySchema = z.object({
+  prompt: z.string().min(1).max(2000),
+  mode: z.enum(["library", "web", "hybrid"]).optional(),
+  model: z.string().optional(),
+})
 
-  if (!prompt || typeof prompt !== "string" || prompt.trim().length === 0) {
-    return new Response("Prompt is required", { status: 400 })
+export async function POST(req: Request) {
+  let parsed
+  try {
+    parsed = bodySchema.parse(await req.json())
+  } catch {
+    return new Response("Invalid request body", { status: 400 })
   }
 
-  const corpus = buildAIContext()
+  let mode: AnswerMode = parsed.mode ?? "hybrid"
+  if ((mode === "web" || mode === "hybrid") && !hasExaKey()) {
+    mode = "library"
+  }
 
-  const system = `You are the strategic intelligence assistant inside "Road to Glory" — a private reference library of strategy cases, AI use cases, signals, future signals, and playbooks curated by the user.
+  const system = buildSystemPrompt(mode)
+  const needsSearch = mode === "web" || mode === "hybrid"
 
-Your job is to answer the user's question using ONLY the information in the corpus below. Do not invent companies, facts, or numbers. If the corpus does not contain a good answer, say so plainly and suggest what kind of entry would help.
+  let model
+  try {
+    model = chatModel(parsed.model ?? DEFAULT_MODEL)
+  } catch (err) {
+    return new Response((err as Error).message, { status: 500 })
+  }
 
-How to answer:
-- Be direct and specific. Lead with the answer, then support it.
-- Cite entries by their title in bold, e.g. **Netflix — Price Segmentation**.
-- When you cite multiple entries, group them by pattern or theme.
-- Use short paragraphs and tight bullet lists. No filler, no corporate tone.
-- Never use the words "leverage", "synergy", "cutting-edge", "robust", or "transformational".
-- Keep the answer under 250 words unless the question is broad.
-
-Corpus:
-
-${corpus}`
+  const tools = needsSearch
+    ? { webSearch: caseCompWebSearch({ numResults: 6 }) }
+    : undefined
 
   const result = streamText({
-    model: "openai/gpt-5-mini",
+    model,
     system,
-    prompt: prompt.trim(),
+    prompt: parsed.prompt.trim(),
+    tools,
+    stopWhen: needsSearch ? stepCountIs(4) : undefined,
   })
 
-  return result.toTextStreamResponse()
+  return result.toTextStreamResponse({
+    headers: {
+      "x-answer-mode": mode,
+      "x-answer-model": parsed.model ?? DEFAULT_MODEL,
+    },
+  })
 }
