@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useRef, useEffect, useCallback } from "react"
-import { Search, ArrowRight, Command, Sparkles, X } from "lucide-react"
+import { Search, ArrowRight, Command, Sparkles, X, Globe, Library, Layers } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { AnswerMarkdown } from "@/components/answer-markdown"
+import type { AnswerMode } from "@/lib/types"
 
 const suggestedQueries = [
   "Find examples of vertical integration",
@@ -13,12 +14,20 @@ const suggestedQueries = [
   "AI use cases in retail",
 ]
 
+const MODES: { id: AnswerMode; label: string; icon: typeof Library }[] = [
+  { id: "hybrid", label: "Hybrid", icon: Layers },
+  { id: "library", label: "Library", icon: Library },
+  { id: "web", label: "Web", icon: Globe },
+]
+
 export function AskAIBox() {
   const [query, setQuery] = useState("")
+  const [mode, setMode] = useState<AnswerMode>("hybrid")
   const [isFocused, setIsFocused] = useState(false)
   const [answer, setAnswer] = useState("")
   const [status, setStatus] = useState<"idle" | "streaming" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [activeMode, setActiveMode] = useState<AnswerMode | null>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -27,60 +36,66 @@ export function AskAIBox() {
     }
   }, [])
 
-  const submit = useCallback(async (question: string) => {
-    const trimmed = question.trim()
-    if (!trimmed) return
+  const submit = useCallback(
+    async (question: string, runMode: AnswerMode) => {
+      const trimmed = question.trim()
+      if (!trimmed) return
 
-    // Cancel any in-flight request
-    abortRef.current?.abort()
-    const controller = new AbortController()
-    abortRef.current = controller
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
 
-    setAnswer("")
-    setErrorMessage(null)
-    setStatus("streaming")
+      setAnswer("")
+      setErrorMessage(null)
+      setStatus("streaming")
+      setActiveMode(runMode)
 
-    try {
-      const res = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: trimmed }),
-        signal: controller.signal,
-      })
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: trimmed, mode: runMode }),
+          signal: controller.signal,
+        })
 
-      if (!res.ok || !res.body) {
-        const text = await res.text().catch(() => "")
-        throw new Error(text || `Request failed (${res.status})`)
+        if (!res.ok || !res.body) {
+          const text = await res.text().catch(() => "")
+          throw new Error(text || `Request failed (${res.status})`)
+        }
+
+        const serverMode = res.headers.get("x-answer-mode") as AnswerMode | null
+        if (serverMode) setActiveMode(serverMode)
+
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let full = ""
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          full += decoder.decode(value, { stream: true })
+          setAnswer(full)
+        }
+        setStatus("idle")
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return
+        console.error("ask ai error:", err)
+        setErrorMessage(
+          "Something went wrong reaching the AI. Check that OPENROUTER_API_KEY (and EXA_API_KEY for web modes) are set, or try again.",
+        )
+        setStatus("error")
       }
-
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let full = ""
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        full += decoder.decode(value, { stream: true })
-        setAnswer(full)
-      }
-      setStatus("idle")
-    } catch (err) {
-      if ((err as Error).name === "AbortError") return
-      console.error("[v0] ask ai error:", err)
-      setErrorMessage(
-        "Something went wrong reaching the AI. Check that AI_GATEWAY_API_KEY is set or try again.",
-      )
-      setStatus("error")
-    }
-  }, [])
+    },
+    [],
+  )
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    submit(query)
+    submit(query, mode)
   }
 
   const handleSuggestion = (s: string) => {
     setQuery(s)
-    submit(s)
+    submit(s, mode)
   }
 
   const clear = () => {
@@ -89,6 +104,7 @@ export function AskAIBox() {
     setQuery("")
     setStatus("idle")
     setErrorMessage(null)
+    setActiveMode(null)
   }
 
   const hasAnswerArea = status !== "idle" || answer.length > 0 || errorMessage
@@ -131,18 +147,45 @@ export function AskAIBox() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {suggestedQueries.map((suggestion, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => handleSuggestion(suggestion)}
-              disabled={status === "streaming"}
-              className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {suggestion}
-            </button>
-          ))}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {suggestedQueries.map((suggestion, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => handleSuggestion(suggestion)}
+                disabled={status === "streaming"}
+                className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1 rounded-full border border-border bg-secondary/30 p-1">
+            {MODES.map((m) => {
+              const Icon = m.icon
+              const active = mode === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMode(m.id)}
+                  disabled={status === "streaming"}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                  aria-pressed={active}
+                >
+                  <Icon className="h-3 w-3" />
+                  {m.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </form>
 
@@ -154,6 +197,11 @@ export function AskAIBox() {
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
               </div>
               <span className="text-xs font-semibold text-foreground">Answer</span>
+              {activeMode && (
+                <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  {activeMode}
+                </span>
+              )}
               {status === "streaming" && (
                 <span className="text-[10px] text-muted-foreground">Streaming...</span>
               )}
@@ -176,7 +224,13 @@ export function AskAIBox() {
             ) : answer.length === 0 && status === "streaming" ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Sparkles className="h-4 w-4 animate-pulse text-primary" />
-                <span>Searching the corpus…</span>
+                <span>
+                  {activeMode === "library"
+                    ? "Searching the corpus…"
+                    : activeMode === "web"
+                      ? "Searching the web…"
+                      : "Thinking…"}
+                </span>
               </div>
             ) : (
               <AnswerMarkdown text={answer} />
